@@ -1,0 +1,405 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+% ── Packages ─────────────────────────────────────────────────────────────────
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+% ── Hyperlink style ───────────────────────────────────────────────────────────
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue
+}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\begin{document}
+
+% ── TITLE ────────────────────────────────────────────────────────────────────
+\title{AI-Based Plant Disease Detection Using Deep Learning}
+
+\author{
+  \IEEEauthorblockN{Balabolu Kedarnath}
+  \IEEEauthorblockA{\textit{Artificial Intelligence for Smart Sensors}\\
+    \textit{Deggendorf Institute of Technology}\\
+    Cham, Germany}
+  \and
+  \IEEEauthorblockN{Mutyam Bhargav Reddy}
+  \IEEEauthorblockA{\textit{Artificial Intelligence for Smart Sensors}\\
+    \textit{Deggendorf Institute of Technology}\\
+    Cham, Germany}
+  \and
+  \IEEEauthorblockN{Rohit Sorte}
+  \IEEEauthorblockA{\textit{Artificial Intelligence for Smart Sensors}\\
+    \textit{Deggendorf Institute of Technology}\\
+    Cham, Germany}
+  \and
+  \IEEEauthorblockN{Sai Teja Pottigari}
+  \IEEEauthorblockA{\textit{Artificial Intelligence for Smart Sensors}\\
+    \textit{Deggendorf Institute of Technology}\\
+    Cham, Germany}
+}
+
+\maketitle
+
+% ── ABSTRACT ─────────────────────────────────────────────────────────────────
+\begin{abstract}
+Crop diseases are a major cause of agricultural yield loss worldwide, threatening
+food security and farmer income. Manual inspection of plants is slow, expensive,
+and difficult to scale across large farms. This paper presents an automated plant
+disease detection system built on a custom Convolutional Neural Network (CNN)
+trained on the Plant Village dataset, which contains 70,295 labeled leaf images
+across 38 classes and 14 crop species. Using a five-block CNN architecture with
+7.84 million parameters, the system achieves 98.67\% training accuracy, 96.04\%
+validation accuracy, and 95.93\% test accuracy. The weighted F1-score is 0.96
+across all 38 classes. These results confirm that deep learning can reliably
+identify plant diseases from leaf images, offering a scalable and cost-effective
+tool for precision agriculture.
+\end{abstract}
+
+\begin{IEEEkeywords}
+plant disease detection, convolutional neural network, deep learning,
+Plant Village, image classification, precision agriculture.
+\end{IEEEkeywords}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Objectives}
+% ─────────────────────────────────────────────────────────────────────────────
+
+The objectives of this project are as follows:
+
+\begin{itemize}
+  \item To develop a deep learning-based system for plant disease detection using
+        leaf image data.
+  \item To apply image classification techniques for accurate identification of
+        crop diseases.
+  \item To train and evaluate a custom CNN model on the PlantVillage dataset.
+  \item To evaluate model performance using standard classification metrics.
+  \item To analyse the potential for real-world deployment in smart farming
+        applications.
+\end{itemize}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Methodology}
+% ─────────────────────────────────────────────────────────────────────────────
+
+This section describes the overall methodology, including dataset preparation,
+model architecture, training strategy, and evaluation.
+
+\subsection{Dataset Preparation}
+
+The PlantVillage dataset contains 70,295 labeled leaf images covering 38 classes
+--- 26 disease and 12 healthy --- across 14 crop species including Apple, Corn,
+Grape, Potato, Strawberry, and Tomato. Images are resized to $128\times128$ and
+normalized to $[0,1]$. Split: 70/15/15 for training, validation, and testing.
+
+\begin{table}[H]
+  \caption{Dataset and Experimental Setup}
+  \label{tab:dataset}
+  \centering
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Item} & \textbf{Value} \\
+    \midrule
+    Dataset           & PlantVillage (Kaggle) \\
+    Total Images      & 70,295 \\
+    Crop Species      & 14 \\
+    Classes           & 38 (26 disease + 12 healthy) \\
+    Input Size        & $128\times128\times3$ RGB \\
+    Train/Val/Test    & 49,190 / 10,529 / 10,576 \\
+    Task              & Multi-class classification \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{CNN-Based Disease Classification}
+
+A custom CNN extracts visual features --- edges, textures, spots, and colour
+patterns --- from raw pixels, classifying leaves into one of 38 categories.
+
+Five convolutional blocks ($32\to64\to128\to256\to512$) with max pooling and
+dropout feed into a 1,500-neuron dense layer before the 38-class Softmax output.
+
+\subsection{Training Process}
+
+Adam ($\text{lr} = 0.0001$), categorical cross-entropy, up to 15 epochs, batch
+32. Callbacks: ModelCheckpoint, EarlyStopping (patience 5),
+ReduceLROnPlateau (patience 3).
+
+\subsection{Evaluation Metrics}
+
+Accuracy, precision, recall, and F1-score on the 10,576-image held-out test set.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Model Architecture}
+% ─────────────────────────────────────────────────────────────────────────────
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\columnwidth]{fig_cnn_arch.png}
+  \caption{CNN architecture --- 5 convolutional blocks for plant disease
+           classification.}
+  \label{fig:cnn_arch}
+\end{figure}
+
+Five Conv blocks with ReLU, MaxPooling, and Dropout (0.25). Flattened into a
+1,500-neuron Dense layer with Dropout (0.40), then 38-class Softmax.
+
+% CHANGE 3: Dropout removed from each conv-block row.
+% A single Dropout row appears after all 5 blocks, before Dense.
+\begin{table}[H]
+  \caption{CNN Architecture Summary}
+  \label{tab:arch}
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Layer}    & \textbf{Filters} & \textbf{Details} \\
+    \midrule
+    Input             & ---              & $128\times128\times3$ RGB \\
+    Conv Block 1      & 32               & $2\times$Conv2D+MaxPool \\
+    Conv Block 2      & 64               & $2\times$Conv2D+MaxPool \\
+    Conv Block 3      & 128              & $2\times$Conv2D+MaxPool \\
+    Conv Block 4      & 256              & $2\times$Conv2D+MaxPool \\
+    Conv Block 5      & 512              & $2\times$Conv2D+MaxPool \\
+    Dropout           & ---              & Rate 0.25 (after Block 5) \\
+    Dense             & 1,500            & ReLU+Dropout 0.40 \\
+    Output            & 38               & Softmax (38 classes) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Total parameters: 7,842,762 (${\approx}29.92$\,MB).
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Project Workflow}
+% ─────────────────────────────────────────────────────────────────────────────
+
+Raw RGB leaf images are preprocessed, passed through the CNN, and outputs are
+evaluated using quantitative and qualitative methods.
+
+\begin{figure}[H]
+  \centering
+  \begin{tabular}{|c|}
+    \hline
+    \rule{0pt}{9pt}Input Leaf Image \\
+    \hline
+    \rule{0pt}{9pt}Preprocessing ($128\times128$, Normalise /255) \\
+    \hline
+    \rule{0pt}{9pt}CNN Forward Pass (5 Blocks $\to$ Dense $\to$ Softmax) \\
+    \hline
+    \rule{0pt}{9pt}Predicted Class Label + Confidence \\
+    \hline
+    \rule{0pt}{9pt}Quantitative \& Qualitative Evaluation \\
+    \hline
+  \end{tabular}
+  \caption{Overall workflow for plant disease detection.}
+  \label{fig:workflow}
+\end{figure}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Software and Package Requirements}
+% ─────────────────────────────────────────────────────────────────────────────
+
+\begin{itemize}
+  \item \textbf{Programming Language:} Python 3.11
+  \item \textbf{Deep Learning Framework:} TensorFlow / Keras
+  \item \textbf{Libraries:} NumPy, Matplotlib, Seaborn, Scikit-learn,
+        Pillow, KaggleHub
+  \item \textbf{Development Environment:} Visual Studio Code, Jupyter Notebook
+  \item \textbf{Hardware:} NVIDIA H100 GPU / Apple MacBook Air M2 (MPS)
+  \item \textbf{Dataset:} PlantVillage --- new-plant-diseases-dataset (Kaggle)
+  \item \textbf{Documentation:} Overleaf (IEEE conference format)
+\end{itemize}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Challenges and Limitations}
+% ─────────────────────────────────────────────────────────────────────────────
+
+\begin{itemize}
+  \item Visual similarity between disease classes, particularly tomato diseases,
+        makes classification difficult.
+  \item PlantVillage uses clean backgrounds; models may not generalise to
+        real-field images.
+  \item Training 7.84 million parameters requires significant GPU memory and
+        compute time.
+  \item Some classes have fewer samples, affecting per-class recall.
+  \item The model handles single-leaf classification, not multiple lesions per
+        image.
+\end{itemize}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Results and Discussion}
+% ─────────────────────────────────────────────────────────────────────────────
+
+This section presents quantitative and qualitative evaluation results.
+
+\subsection{Quantitative Evaluation}
+
+The CNN was evaluated on the held-out test set of 10,576 images:
+
+\begin{itemize}
+  \item Training Accuracy: 0.9867
+  \item Validation Accuracy (Epoch 15): 0.9604
+  \item Test Set Accuracy: 0.9593
+  \item Weighted Precision / Recall / F1: 0.96
+  \item Macro Average F1-Score: 0.96
+\end{itemize}
+
+Most classes achieve F1 between 0.97 and 1.00. Only similar tomato diseases fall
+below 0.93.
+
+\begin{table}[H]
+  \caption{Model Performance on Test Set}
+  \label{tab:results}
+  \centering
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Metric}       & \textbf{Value} \\
+    \midrule
+    Training Accuracy     & 98.67\% \\
+    Validation Accuracy   & 96.04\% \\
+    Test Accuracy         & 95.93\% \\
+    Weighted Precision    & 0.96 \\
+    Weighted Recall       & 0.96 \\
+    Weighted F1-Score     & 0.96 \\
+    Macro Avg F1          & 0.96 \\
+    Total Parameters      & 7,842,762 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% CHANGE 1: Graphs replaced with the uploaded actual training plots.
+\subsection{Training Loss Analysis}
+
+Fig.~\ref{fig:accuracy} shows training and validation accuracy over 15 epochs.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\columnwidth]{fig_accuracy.png}
+  \caption{Training and validation accuracy over 15 epochs.}
+  \label{fig:accuracy}
+\end{figure}
+
+Fig.~\ref{fig:loss} shows loss curves decreasing, confirming no overfitting.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\columnwidth]{fig_loss.png}
+  \caption{Training and validation loss over 15 epochs.}
+  \label{fig:loss}
+\end{figure}
+
+\subsection{Per-Class Performance}
+
+Fig.~\ref{fig:perclass} shows precision, recall, and F1 for the five hardest
+classes.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\columnwidth]{fig_perclass.png}
+  \caption{Per-class metrics for hardest classes and macro average.}
+  \label{fig:perclass}
+\end{figure}
+
+\subsection{Qualitative Comparison}
+
+On a single unseen leaf image, the model predicted \textit{Pepper, bell ---
+Healthy} with confidence \textbf{99.97\%}, confirming correct generalisation
+to new data.
+
+% CHANGE 2: New subsection E – Summary and Outcome, added above Conclusion.
+\subsection{Summary and Outcome}
+
+The proposed CNN demonstrates strong performance across all 38 classes with
+95.93\% test accuracy and weighted F1 = 0.96. Training converged stably over
+15 epochs with no overfitting, as confirmed by the closely tracked accuracy
+and loss curves. The model generalises well to unseen images, achieving
+near-perfect confidence on clearly healthy leaves.
+
+Performance was strongest on visually distinct classes such as Corn Common
+Rust (F1 = 0.99) and weakest on visually similar tomato diseases such as
+Tomato Septoria Leaf Spot (F1 = 0.90). Fig.~\ref{fig:leaf} shows an example
+prediction on an unseen Pepper bell healthy leaf at 99.97\% confidence,
+validating the model's real-world applicability.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\columnwidth]{fig_leaf.png}
+  \caption{Example prediction --- Pepper, bell Healthy
+           (Confidence: 99.97\%).}
+  \label{fig:leaf}
+\end{figure}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Conclusion}
+% ─────────────────────────────────────────────────────────────────────────────
+
+This work presented a custom CNN for automated plant disease detection trained
+on PlantVillage. The model achieves 95.93\% test accuracy and weighted
+F1~= 0.96 across 38 classes and 14 crop species. Training confirms stable
+convergence and generalisation to new leaf images.
+
+Future work targets transfer learning (EfficientNet, MobileNetV2), Grad-CAM
+explainability, real-field data augmentation, and TensorFlow Lite for mobile
+deployment.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\appendix
+% ─────────────────────────────────────────────────────────────────────────────
+
+\noindent\textbf{Dataset:} PlantVillage --- new-plant-diseases-dataset\\
+\url{https://www.kaggle.com/datasets/vipoooool/new-plant-diseases-dataset}
+
+\medskip
+\noindent\textbf{Source Code:} Included with submission
+(\texttt{final\_code.ipynb})\\
+\textbf{Model artifact:} \texttt{plant\_disease\_model\_final.keras}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\begin{thebibliography}{6}
+% ─────────────────────────────────────────────────────────────────────────────
+
+\bibitem{lecun2015}
+Y.~LeCun, Y.~Bengio, and G.~Hinton,
+``Deep Learning,''
+\textit{Nature}, vol.~521, pp.~436--444, 2015.
+
+\bibitem{mohanty2016}
+P.~Mohanty, D.~P.~Hughes, and M.~Salath\'{e},
+``Using Deep Learning for Image-Based Plant Disease Detection,''
+\textit{Frontiers in Plant Science}, vol.~7, 2016.
+
+\bibitem{hughes2015}
+D.~P.~Hughes and M.~Salath\'{e},
+``An open access repository of images on plant health,''
+\textit{arXiv preprint arXiv:1511.08060}, 2015.
+
+\bibitem{tensorflow}
+TensorFlow/Keras Documentation. [Online]. Available:
+\url{https://www.tensorflow.org}
+
+\bibitem{plantvillage}
+PlantVillage Dataset. [Online]. Available:
+\url{https://www.kaggle.com/datasets/vipoooool/new-plant-diseases-dataset}
+
+\bibitem{goodfellow2016}
+I.~Goodfellow, Y.~Bengio, and A.~Courville,
+\textit{Deep Learning}.
+MIT Press, 2016.
+
+\end{thebibliography}
+
+\end{document}

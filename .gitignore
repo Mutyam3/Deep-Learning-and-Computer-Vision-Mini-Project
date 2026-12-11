@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+/Plant_Disease_Dataset/
+/Plant_Disease_Dataset.zip
+/trained_model.h5
+/runs/
+/RecommendationLetter-BhargavMutyam.docx.pdf
