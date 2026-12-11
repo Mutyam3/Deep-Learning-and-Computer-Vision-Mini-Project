@@ -165,7 +165,7 @@ to redistribute coursework assets before publishing.
 
 | | |
 | --- | --- |
-| **Grade** | **1.0 (Excellent)** |
+| **Grade** |
 | **Course** | Deep Learning and Computer Vision |
 | **Project type** | Team Mini Project |
 
